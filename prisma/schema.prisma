@@ -1,0 +1,131 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MembershipRole {
+  DIRECTOR
+  // TEACHER pourra être ajouté lorsque nous développerons
+  // l'attribution des matières aux enseignants.
+}
+
+enum MembershipStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ListStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model School {
+  id        Int      @id @default(autoincrement())
+  name      String
+  city      String
+  type      String?
+  language  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lists       SupplyList[]
+  memberships SchoolMembership[]
+
+  @@index([name])
+  @@index([city])
+}
+
+model User {
+  id              Int      @id @default(autoincrement())
+  name            String
+  email           String   @unique
+  phone           String?
+  isActive        Boolean  @default(true)
+  isPlatformAdmin Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  memberships         SchoolMembership[] @relation("MembershipUser")
+  verifiedMemberships SchoolMembership[] @relation("MembershipVerifiedBy")
+  createdLists        SupplyList[]       @relation("ListCreatedBy")
+  updatedLists        SupplyList[]       @relation("ListUpdatedBy")
+  publishedLists      SupplyList[]       @relation("ListPublishedBy")
+}
+
+model SchoolMembership {
+  id               Int              @id @default(autoincrement())
+
+  user             User             @relation("MembershipUser", fields: [userId], references: [id], onDelete: Cascade)
+  userId           Int
+
+  school           School           @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  schoolId         Int
+
+  role             MembershipRole   @default(DIRECTOR)
+  status           MembershipStatus @default(PENDING)
+  requestedAt      DateTime         @default(now())
+  verifiedAt       DateTime?
+
+  verifiedBy       User?            @relation("MembershipVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
+  verifiedById     Int?
+  verificationNote String?
+
+  @@unique([userId, schoolId])
+  @@index([schoolId])
+}
+
+model SupplyList {
+  id        Int        @id @default(autoincrement())
+
+  school    School     @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  schoolId  Int
+
+  className  String
+  schoolYear String
+  status     ListStatus @default(DRAFT)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  createdBy   User      @relation("ListCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdById Int
+
+  updatedBy   User?     @relation("ListUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedById Int?
+
+  publishedBy   User?   @relation("ListPublishedBy", fields: [publishedById], references: [id], onDelete: SetNull)
+  publishedById Int?
+
+  items SupplyItem[]
+
+  @@unique([schoolId, className, schoolYear])
+  @@index([schoolId, schoolYear, status])
+}
+
+model SupplyItem {
+  id      Int        @id @default(autoincrement())
+
+  list    SupplyList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  listId  Int
+
+  subject    String?
+  label      String
+  details    String?
+  quantity   Int      @default(1)
+  isOptional Boolean  @default(false)
+
+  @@index([listId])
+}

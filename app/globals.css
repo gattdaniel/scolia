@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f3f6fc;
+  --foreground: #102d63;
 }
 
 @theme inline {
@@ -11,16 +11,73 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
+@theme {
+  --color-brand: #0352e6;
+  --color-brand-dark: #0242bd;
+  --color-navy: #07124f;
+  --color-ink: #2f3e71;
+  --color-tint: #e2eefe;
+  --color-badge: #c6dcfa;
+  --color-panel: #f5f9fe;
+}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  min-height: 100%;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #dbeafe;
+  color: #102d63;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #liste-a-imprimer,
+  #liste-a-imprimer * {
+    visibility: visible !important;
+  }
+
+  #liste-a-imprimer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  #liste-a-imprimer .no-print {
+    display: none !important;
+  }
+
+  #liste-a-imprimer table {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
 }
