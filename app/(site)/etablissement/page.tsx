@@ -69,17 +69,27 @@ export default function EcolesPage() {
 
 async function ListeEcoles() {
   const ecoles = await prisma.school.findMany({
-    where: { isActive: true },
-    orderBy: { name: "asc" },
+    where: {
+      isActive: true,
+    },
+    orderBy: {
+      name: "asc",
+    },
     include: {
       lists: {
-        where: { status: "PUBLISHED" },
-        orderBy: [{ schoolYear: "desc" }, { className: "asc" }],
+        where: {
+          status: "PUBLISHED",
+        },
+        orderBy: [{ schoolYear: "desc" }, { schoolClass: { name: "asc" } }],
         select: {
           id: true,
-          className: true,
           schoolYear: true,
           updatedAt: true,
+          schoolClass: {
+            select: {
+              name: true,
+            },
+          },
         },
       },
     },
@@ -175,7 +185,7 @@ async function ListeEcoles() {
                       >
                         <span>
                           <span className="block text-sm font-bold text-navy">
-                            {liste.className}
+                            {liste.schoolClass.name}
                           </span>
                           <span className="block text-xs text-ink/80">
                             Année scolaire : {liste.schoolYear}

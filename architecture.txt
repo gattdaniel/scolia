@@ -1,0 +1,258 @@
+Structure du dossier pour le volume Windows_11_Pro
+Le numéro de série du volume est F2F9-244E
+C:\USERS\TATIOR\SCOLIA\APP
+¦   favicon.ico
+¦   globals.css
+¦   layout.tsx
+¦   not-found.tsx
+¦
++---(admin)
+¦   ¦   AdminSidebar.tsx
+¦   ¦   layout.tsx
+¦   ¦
+¦   +---admin
+¦       ¦   page.tsx
+¦       ¦
+¦       +---approvisionnements
+¦       ¦   ¦   actions.tsx
+¦       ¦   ¦   page.tsx
+¦       ¦   ¦   PurchaseForm.tsx
+¦       ¦   ¦
+¦       ¦   +---nouveau
+¦       ¦   ¦       page.tsx
+¦       ¦   ¦
+¦       ¦   +---[id]
+¦       ¦           page.tsx
+¦       ¦
+¦       +---demandes
+¦       ¦       actions.tsx
+¦       ¦       NotificationToast.tsx
+¦       ¦       page.tsx
+¦       ¦       SchoolRequestActions.tsx
+¦       ¦
+¦       +---etablissements
+¦       ¦   ¦   page.tsx
+¦       ¦   ¦
+¦       ¦   +---[id]
+¦       ¦           actions.tsx
+¦       ¦           page.tsx
+¦       ¦           SchoolStatusActions.tsx
+¦       ¦
+¦       +---parametres-commerciaux
+¦       ¦       actions.tsx
+¦       ¦       MarginSettingsForm.tsx
+¦       ¦       page.tsx
+¦       ¦
+¦       +---produits
+¦       ¦   ¦   actions.tsx
+¦       ¦   ¦   EditProductModal.tsx
+¦       ¦   ¦   page.tsx
+¦       ¦   ¦   ProductFormModal.tsx
+¦       ¦   ¦   ToggleProductStatus.tsx
+¦       ¦   ¦
+¦       ¦   +---[id]
+¦       ¦           actions.tsx
+¦       ¦           page.tsx
+¦       ¦           SupplierPriceForm.tsx
+¦       ¦
+¦       +---rattachements
+¦               actions.tsx
+¦               MembershipActions.tsx
+¦               page.tsx
+¦
++---(espace)
+¦   ¦   layout.tsx
+¦   ¦
+¦   +---espace-etablissement
+¦       ¦   page.tsx
+¦       ¦
+¦       +---classes
+¦       ¦       actions.tsx
+¦       ¦       ClasseFormulaire.tsx
+¦       ¦       DesactiverClasse.tsx
+¦       ¦       ModifierClasse.tsx
+¦       ¦       page.tsx
+¦       ¦       ReactiverClasse.tsx
+¦       ¦
+¦       +---en-attente
+¦       ¦       page.tsx
+¦       ¦
+¦       +---listes
+¦       ¦   ¦   FiltresListes.tsx
+¦       ¦   ¦   page.tsx
+¦       ¦   ¦
+¦       ¦   +---nouvelle
+¦       ¦   ¦       actions.tsx
+¦       ¦   ¦       FormulaireNouvelleListe.tsx
+¦       ¦   ¦       page.tsx
+¦       ¦   ¦
+¦       ¦   +---[id]
+¦       ¦           actions.tsx
+¦       ¦           ArchivageListe.tsx
+¦       ¦           FormulaireAjoutFourniture.tsx
+¦       ¦           FormulaireModificationFourniture.tsx
+¦       ¦           GestionFournitures.tsx
+¦       ¦           page.tsx
+¦       ¦           PublicationListe.tsx
+¦       ¦           RepublicationListe.tsx
+¦       ¦
+¦       +---matieres
+¦       ¦       actions.tsx
+¦       ¦       DesactiverMatiere.tsx
+¦       ¦       GestionMatieres.tsx
+¦       ¦       MatiereFormulaire.tsx
+¦       ¦       ModifierMatiere.tsx
+¦       ¦       page.tsx
+¦       ¦       ReactiverMatiere.tsx
+¦       ¦
+¦       +---modifierliste
+¦       ¦   +---[id]
+¦       ¦       +---modifier
+¦       ¦               page.tsx
+¦       ¦
+¦       +---rejoindre
+¦           ¦   page.tsx
+¦           ¦
+¦           +---[id]
+¦               ¦   actions.tsx
+¦               ¦   page.tsx
+¦               ¦
+¦               +---modifier
+¦                       actions.tsx
+¦                       page.tsx
+¦
++---(site)
+¦   ¦   layout.tsx
+¦   ¦   page.tsx
+¦   ¦
+¦   +---about
+¦   ¦       page.tsx
+¦   ¦
+¦   +---connexion
+¦   ¦       page.tsx
+¦   ¦
+¦   +---etablissement
+¦   ¦       page.tsx
+¦   ¦
+¦   +---faqs
+¦   ¦       page.tsx
+¦   ¦
+¦   +---inscription
+¦   ¦       page.tsx
+¦   ¦
+¦   +---selection-etablissement
+¦           page.tsx
+¦
++---api
+¦   +---auth
+¦   ¦   +---destination
+¦   ¦   ¦       route.ts
+¦   ¦   ¦
+¦   ¦   +---[...all]
+¦   ¦           route.ts
+¦   ¦
+¦   +---selection-etablissement
+¦       ¦   page.tsx
+¦       ¦
+¦       +---automatique
+¦               route.ts
+¦
++---components
+¦   ¦   BackButton.tsx
+¦   ¦   DownloadButton.tsx
+¦   ¦   EtablissementBanner.tsx
+¦   ¦   Header.tsx
+¦   ¦   HeroBackground.tsx
+¦   ¦   NavLinks.tsx
+¦   ¦   ParentHeader.tsx
+¦   ¦   PublishedBadge.tsx
+¦   ¦   ShareButton.tsx
+¦   ¦   TriSelect.tsx
+¦   ¦
+¦   +---espace
+¦           Sidebar.tsx
+¦
++---espaceEtablissement
+¦   ¦   page.tsx
+¦   ¦
+¦   +---mes-demandes
+¦   ¦   ¦   page.tsx
+¦   ¦   ¦
+¦   ¦   +---[id]
+¦   ¦       +---modifier
+¦   ¦               actions.tsx
+¦   ¦               NotificationToast.tsx
+¦   ¦               page.tsx
+¦   ¦
+¦   +---nouvelle-demande
+¦           actions.tsx
+¦           NotificationToast.tsx
+¦           page.tsx
+¦
++---listes
+¦   +---[id]
+¦           CompositionPack.tsx
+¦           layout.tsx
+¦           page.tsx
+¦
++---recherche
+    +---(resultats)
+            layout.tsx
+            page.tsx
+
+Structure du dossier pour le volume Windows_11_Pro
+Le numéro de série du volume est F2F9-244E
+C:\USERS\TATIOR\SCOLIA\LIB
+¦   auth-client.ts
+¦   auth.ts
+¦   prisma.ts
+¦
++---etablissements
+        get-etablissement-actif.ts
+
+Structure du dossier pour le volume Windows_11_Pro
+Le numéro de série du volume est F2F9-244E
+C:\USERS\TATIOR\SCOLIA\PRISMA
+¦   schema.prisma
+¦   seed.ts
+¦   test-constraints.ts
+¦   test-queries.ts
+¦
++---migrations
+    ¦   migration_lock.toml
+    ¦
+    +---20261027035938_init
+    ¦       migration.sql
+    ¦
+    +---20261030085114_users_memberships_traceability
+    ¦       migration.sql
+    ¦
+    +---20261116021816_add_auth_models
+    ¦       migration.sql
+    ¦
+    +---20261117103503_add_school_verification
+    ¦       migration.sql
+    ¦
+    +---20261117105835_add_school_creation_request
+    ¦       migration.sql
+    ¦
+    +---20261117160545_add_membership_request_info
+    ¦       migration.sql
+    ¦
+    +---20261119010604_add_school_class
+    ¦       migration.sql
+    ¦
+    +---20261119143428_add_subject
+    ¦       migration.sql
+    ¦
+    +---20261120070222_link_lists_to_classes_and_subjects
+    ¦       migration.sql
+    ¦
+    +---20261122131800_add_commercial_module
+    ¦       migration.sql
+    ¦
+    +---20261122201156_add_purchase_landed_costs
+    ¦       migration.sql
+    ¦
+    +---20261124095601_add_pack_reservations
+            migration.sql

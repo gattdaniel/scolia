@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import PublishedBadge from "@/app/components/PublishedBadge";
@@ -11,9 +12,11 @@ function lire(valeur: string | string[] | undefined) {
   return texte?.trim() ?? "";
 }
 
-export default function RecherchePage({
+export default async function RecherchePage({
   searchParams,
 }: PageProps<"/recherche">) {
+  await connection();
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <section className="rounded-2xl bg-gradient-to-r from-[#0049C5] to-[#0440A1] p-5 text-white shadow-lg sm:p-7">
@@ -31,6 +34,7 @@ export default function RecherchePage({
               <path d="m20 20-4-4" />
             </svg>
           </span>
+
           <div>
             <h1 className="text-xl font-extrabold sm:text-2xl">
               Rechercher une liste scolaire
@@ -71,16 +75,34 @@ async function Formulaire({ searchParams }: { searchParams: Recherche }) {
       distinct: ["city"],
       orderBy: { city: "asc" },
     }),
+
     prisma.school.findMany({
       where: { isActive: true },
       select: { name: true },
       orderBy: { name: "asc" },
     }),
-    prisma.supplyList.findMany({
-      where: { status: "PUBLISHED", school: { isActive: true } },
-      select: { className: true },
-      distinct: ["className"],
-      orderBy: { className: "asc" },
+
+    prisma.schoolClass.findMany({
+      where: {
+        isActive: true,
+        lists: {
+          some: {
+            status: "PUBLISHED",
+            school: {
+              is: {
+                isActive: true,
+              },
+            },
+          },
+        },
+      },
+      select: {
+        name: true,
+      },
+      distinct: ["name"],
+      orderBy: {
+        name: "asc",
+      },
     }),
   ]);
 
@@ -132,9 +154,10 @@ async function Formulaire({ searchParams }: { searchParams: Recherche }) {
           className={champ}
         >
           <option value="">Toutes les classes</option>
+
           {classes.map((c) => (
-            <option key={c.className} value={c.className}>
-              {c.className}
+            <option key={c.name} value={c.name}>
+              {c.name}
             </option>
           ))}
         </select>
@@ -163,10 +186,12 @@ async function Formulaire({ searchParams }: { searchParams: Recherche }) {
 
 async function Resultats({ searchParams }: { searchParams: Recherche }) {
   const params = await searchParams;
+
   const q = lire(params.q);
   const ville = lire(params.ville);
   const classe = lire(params.classe);
   const annee = lire(params.annee) || "2026-2027";
+
   const tri = ["recent", "ancien", "ecole"].includes(lire(params.tri))
     ? lire(params.tri)
     : "recent";
@@ -175,16 +200,41 @@ async function Resultats({ searchParams }: { searchParams: Recherche }) {
     where: {
       status: "PUBLISHED",
       schoolYear: annee,
+
       ...(classe
-        ? { className: { contains: classe, mode: "insensitive" } }
+        ? {
+            schoolClass: {
+              name: {
+                contains: classe,
+                mode: "insensitive",
+              },
+            },
+          }
         : {}),
+
       school: {
-        isActive: true,
-        ...(ville ? { city: ville } : {}),
-        ...(q ? { name: { contains: q, mode: "insensitive" } } : {}),
+        is: {
+          isActive: true,
+
+          ...(ville ? { city: ville } : {}),
+
+          ...(q
+            ? {
+                name: {
+                  contains: q,
+                  mode: "insensitive",
+                },
+              }
+            : {}),
+        },
       },
     },
-    include: { school: true },
+
+    include: {
+      school: true,
+      schoolClass: true,
+    },
+
     orderBy:
       tri === "ancien"
         ? { updatedAt: "asc" }
@@ -193,11 +243,12 @@ async function Resultats({ searchParams }: { searchParams: Recherche }) {
           : { updatedAt: "desc" },
   });
 
-  // Filtres actuels, transmis au composant de tri pour qu'il les conserve
   const filtres: Record<string, string> = {};
+
   if (q) filtres.q = q;
   if (ville) filtres.ville = ville;
   if (classe) filtres.classe = classe;
+
   filtres.annee = annee;
 
   return (
@@ -206,15 +257,18 @@ async function Resultats({ searchParams }: { searchParams: Recherche }) {
         <h2 className="text-lg font-extrabold text-navy">
           Résultats de recherche ({listes.length})
         </h2>
+
         <TriSelect tri={tri} params={filtres} />
       </div>
 
       {listes.length === 0 ? (
         <div className="rounded-2xl border border-blue-100 bg-white/85 p-8 text-center shadow-sm">
           <p className="font-bold text-navy">Aucune liste trouvée</p>
+
           <p className="mt-1 text-sm text-ink">
             Aucune liste publiée ne correspond à vos critères de recherche.
           </p>
+
           <Link
             href="/recherche"
             className="mt-4 inline-block text-sm font-semibold text-brand hover:underline"
@@ -252,15 +306,18 @@ async function Resultats({ searchParams }: { searchParams: Recherche }) {
                     <span className="font-bold text-navy transition-colors group-hover:text-brand">
                       {liste.school.name}
                     </span>
+
                     <PublishedBadge />
                   </span>
+
                   <span className="mt-0.5 block text-sm text-ink">
                     {liste.school.city}
                   </span>
+
                   <span className="mt-1 block text-xs text-ink/80">
                     Classe :{" "}
                     <span className="font-semibold text-navy">
-                      {liste.className}
+                      {liste.schoolClass.name}
                     </span>{" "}
                     · Mise à jour :{" "}
                     {liste.updatedAt.toLocaleDateString("fr-FR")}

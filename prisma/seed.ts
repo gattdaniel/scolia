@@ -1,6 +1,7 @@
 import { prisma } from "../lib/prisma";
 
 async function main() {
+  // Nettoyage des anciennes données de test
   await prisma.supplyItem.deleteMany();
   await prisma.supplyList.deleteMany();
   await prisma.schoolMembership.deleteMany();
@@ -15,6 +16,7 @@ async function main() {
       isPlatformAdmin: true,
     },
   });
+
   const tchoua = await prisma.user.create({
     data: {
       name: "M. Tchoua",
@@ -22,8 +24,12 @@ async function main() {
       phone: "+237600000001",
     },
   });
+
   const ngo = await prisma.user.create({
-    data: { name: "Mme Ngo", email: "ngo@scolia.test" },
+    data: {
+      name: "Mme Ngo",
+      email: "ngo@scolia.test",
+    },
   });
 
   // Écoles
@@ -35,6 +41,7 @@ async function main() {
       language: "Français",
     },
   });
+
   const prosperite = await prisma.school.create({
     data: {
       name: "École Bilingue La Prospérité",
@@ -43,6 +50,7 @@ async function main() {
       language: "Bilingue",
     },
   });
+
   await prisma.school.create({
     data: {
       name: "Lycée Moderne de Mbanga",
@@ -51,11 +59,16 @@ async function main() {
       language: "Français",
     },
   });
+
   await prisma.school.create({
-    data: { name: "École désactivée (test)", city: "Mbanga", isActive: false },
+    data: {
+      name: "École désactivée (test)",
+      city: "Mbanga",
+      isActive: false,
+    },
   });
 
-  // Adhésions : un directeur vérifié, un en attente
+  // Adhésions
   await prisma.schoolMembership.create({
     data: {
       userId: tchoua.id,
@@ -66,15 +79,73 @@ async function main() {
       verificationNote: "Vérifié par appel au secrétariat (donnée de test)",
     },
   });
+
   await prisma.schoolMembership.create({
-    data: { userId: ngo.id, schoolId: prosperite.id }, // PENDING par défaut
+    data: {
+      userId: ngo.id,
+      schoolId: prosperite.id,
+    },
   });
 
-  // Une liste publiée avec ses articles
+  // Classes
+  const classeSixieme = await prisma.schoolClass.create({
+    data: {
+      schoolId: stJoseph.id,
+      name: "6ème A",
+      level: "SECONDARY",
+    },
+  });
+
+  const classeCinquieme = await prisma.schoolClass.create({
+    data: {
+      schoolId: stJoseph.id,
+      name: "5ème B",
+      level: "SECONDARY",
+    },
+  });
+
+  // Matières de la classe de 6ème A
+  const francais = await prisma.subject.create({
+    data: {
+      name: "Français",
+      classId: classeSixieme.id,
+    },
+  });
+
+  const mathematiques = await prisma.subject.create({
+    data: {
+      name: "Mathématiques",
+      classId: classeSixieme.id,
+    },
+  });
+
+  const anglais = await prisma.subject.create({
+    data: {
+      name: "Anglais",
+      classId: classeSixieme.id,
+    },
+  });
+
+  const svt = await prisma.subject.create({
+    data: {
+      name: "Sciences de la vie et de la terre",
+      classId: classeSixieme.id,
+    },
+  });
+
+  // Matière de la classe de 5ème B
+  const francaisCinquieme = await prisma.subject.create({
+    data: {
+      name: "Français",
+      classId: classeCinquieme.id,
+    },
+  });
+
+  // Liste publiée de 6ème A
   await prisma.supplyList.create({
     data: {
       schoolId: stJoseph.id,
-      className: "6ème A",
+      classId: classeSixieme.id,
       schoolYear: "2026-2027",
       status: "PUBLISHED",
       publishedAt: new Date(),
@@ -83,43 +154,43 @@ async function main() {
       items: {
         create: [
           {
-            subject: "Français",
+            subjectId: francais.id,
             label: "Cahier",
             details: "200 pages, grand format",
             quantity: 2,
           },
           {
-            subject: "Français",
+            subjectId: francais.id,
             label: "Livre",
             details: "Lecture : Le Petit Prince",
             quantity: 1,
           },
           {
-            subject: "Mathématiques",
+            subjectId: mathematiques.id,
             label: "Cahier",
             details: "200 pages, grand format",
             quantity: 2,
           },
           {
-            subject: "Mathématiques",
+            subjectId: mathematiques.id,
             label: "Règle",
             details: "30 cm",
             quantity: 1,
           },
           {
-            subject: "Anglais",
+            subjectId: anglais.id,
             label: "Cahier",
             details: "100 pages, grand format",
             quantity: 2,
           },
           {
-            subject: "Anglais",
+            subjectId: anglais.id,
             label: "Dictionnaire",
             details: "Anglais-Français",
             quantity: 1,
           },
           {
-            subject: "Sciences de la vie et de la terre",
+            subjectId: svt.id,
             label: "Matériel",
             details: "Trousse de dissection",
             quantity: 1,
@@ -130,18 +201,18 @@ async function main() {
     },
   });
 
-  // Une liste en brouillon (ne doit pas apparaître côté parents)
+  // Liste en brouillon de 5ème B
   await prisma.supplyList.create({
     data: {
       schoolId: stJoseph.id,
-      className: "5ème B",
+      classId: classeCinquieme.id,
       schoolYear: "2026-2027",
       status: "DRAFT",
       createdById: tchoua.id,
       items: {
         create: [
           {
-            subject: "Français",
+            subjectId: francaisCinquieme.id,
             label: "Cahier",
             details: "100 pages",
             quantity: 2,
@@ -154,4 +225,11 @@ async function main() {
   console.log("Seed terminé.");
 }
 
-main().finally(() => prisma.$disconnect());
+main()
+  .catch((error) => {
+    console.error("Erreur pendant le seed :", error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });

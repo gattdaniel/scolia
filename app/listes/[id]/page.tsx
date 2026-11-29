@@ -1,15 +1,18 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+
 import { prisma } from "@/lib/prisma";
+
 import PublishedBadge from "@/app/components/PublishedBadge";
 import ShareButton from "@/app/components/ShareButton";
 import DownloadButton from "@/app/components/DownloadButton";
 import BackButton from "@/app/components/BackButton";
 
+import CompositionPack from "./CompositionPack";
+
 export default function ListePage({ params }: PageProps<"/listes/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4  sm:px-6">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
       <BackButton />
 
       <Suspense
@@ -38,15 +41,66 @@ async function ListeContenu({ params }: { params: Promise<{ id: string }> }) {
     where: {
       id: numero,
       status: "PUBLISHED",
-      school: { isActive: true },
+      school: {
+        isActive: true,
+      },
     },
     include: {
       school: true,
-      items: { orderBy: { id: "asc" } },
+      schoolClass: true,
+      items: {
+        include: {
+          subject: true,
+          attributes: true,
+
+          product: {
+            select: {
+              id: true,
+              name: true,
+              isActive: true,
+              marginRate: true,
+              category: {
+                select: {
+                  isActive: true,
+                },
+              },
+              purchaseItems: {
+                where: {
+                  purchase: {
+                    status: "COMPLETED",
+                  },
+                  unitLandedCost: {
+                    not: null,
+                  },
+                },
+                orderBy: {
+                  purchase: {
+                    purchaseDate: "desc",
+                  },
+                },
+                take: 1,
+              },
+            },
+          },
+        },
+        orderBy: {
+          id: "asc",
+        },
+      },
     },
   });
 
-  if (!liste) notFound();
+  if (!liste) {
+    notFound();
+  }
+
+  const parametresCommerciaux = await prisma.commercialSettings.findUnique({
+    where: {
+      id: 1,
+    },
+  });
+
+  const margeParDefaut = Number(parametresCommerciaux?.defaultMarginRate ?? 20);
 
   const miseAJour = liste.updatedAt.toLocaleDateString("fr-FR", {
     day: "numeric",
@@ -54,7 +108,46 @@ async function ListeContenu({ params }: { params: Promise<{ id: string }> }) {
     year: "numeric",
   });
 
-  const titre = `Liste de fournitures ${liste.className} — ${liste.school.name}`;
+  const titre = `Liste de fournitures ${liste.schoolClass.name} — ${liste.school.name}`;
+
+  const articlesTries = [...liste.items].sort((a, b) => {
+    const matiereA = a.subject?.name ?? "";
+    const matiereB = b.subject?.name ?? "";
+
+    const comparaison = matiereA.localeCompare(matiereB, "fr", {
+      sensitivity: "base",
+    });
+
+    return comparaison !== 0 ? comparaison : a.id - b.id;
+  });
+
+  const fournituresPourPack = articlesTries.map((article) => {
+    const produit =
+      article.product?.isActive && article.product.category.isActive
+        ? article.product
+        : null;
+
+    const dernierAchat = produit?.purchaseItems[0];
+
+    let prixVente: number | null = null;
+
+    if (produit && dernierAchat?.unitLandedCost != null) {
+      const coutRevient = Number(dernierAchat.unitLandedCost);
+      const marge = Number(produit.marginRate ?? margeParDefaut);
+
+      prixVente = Math.round(coutRevient * (1 + marge / 100));
+    }
+
+    return {
+      id: article.id,
+      label: article.label,
+      details: article.details,
+      quantity: article.quantity,
+      isOptional: article.isOptional,
+      productName: produit?.name ?? null,
+      prixUnitaire: prixVente,
+    };
+  });
 
   return (
     <article
@@ -81,6 +174,7 @@ async function ListeContenu({ params }: { params: Promise<{ id: string }> }) {
                 <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
                 <circle cx="12" cy="10" r="2.5" />
               </svg>
+
               {liste.school.city}
             </p>
           </div>
@@ -89,6 +183,9 @@ async function ListeContenu({ params }: { params: Promise<{ id: string }> }) {
         </div>
 
         <p className="mt-3 text-xs text-[#526783]">
+          <strong className="text-[#102D63]">Classe :</strong>{" "}
+          {liste.schoolClass.name}
+          <span className="mx-2 text-slate-300">•</span>
           <strong className="text-[#102D63]">Année scolaire :</strong>{" "}
           {liste.schoolYear}
           <span className="mx-2 text-slate-300">•</span>
@@ -96,7 +193,7 @@ async function ListeContenu({ params }: { params: Promise<{ id: string }> }) {
         </p>
       </div>
 
-      {/* Onglets : seul le premier est actif pour le moment */}
+      {/* Onglets */}
       <div className="no-print mt-5 flex border-b border-[#DCE7F7] px-5 sm:px-7">
         <span className="border-b-2 border-[#1764E8] px-4 pb-3 text-xs font-bold text-[#1764E8]">
           Liste des fournitures
@@ -111,16 +208,15 @@ async function ListeContenu({ params }: { params: Promise<{ id: string }> }) {
         </span>
       </div>
 
-      {/* Contenu de l'onglet actif */}
+      {/* Contenu */}
       <div className="p-5 sm:p-7">
-        {/* Bandeau d'information */}
         <div className="mb-4 flex items-start gap-3 rounded-lg border border-[#D7E6FF] bg-[#EAF2FF] p-3">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1764E8] text-sm font-bold text-white">
             i
           </span>
 
           <p className="text-xs font-medium leading-relaxed text-[#17468C]">
-            Cette liste a été validée par la direction de l&apos;établissement
+            Cette liste a été publiée par la direction de l&apos;établissement
             pour l&apos;année scolaire {liste.schoolYear}.
           </p>
         </div>
@@ -139,33 +235,52 @@ async function ListeContenu({ params }: { params: Promise<{ id: string }> }) {
               </thead>
 
               <tbody className="divide-y divide-[#E7EEF8]">
-                {liste.items.map((article, index) => {
-                  const precedent = liste.items[index - 1];
-                  const nouvelleMatiere =
-                    article.subject !== precedent?.subject;
+                {articlesTries.map((article) => {
+                  const nomMatiere = article.subject?.name ?? null;
 
                   return (
                     <tr key={article.id}>
                       <td className="px-3 py-3 font-semibold text-[#102D63]">
-                        {nouvelleMatiere && article.subject && (
+                        {nomMatiere ? (
                           <span className="inline-flex items-center gap-2">
-                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#1764E8] text-[10px] font-bold text-[#EAF2FF]">
-                              {article.subject[0].toUpperCase()}
+                            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#1764E8] text-[10px] font-bold text-white">
+                              {nomMatiere.charAt(0).toUpperCase()}
                             </span>
-                            {article.subject}
+                            {nomMatiere}
                           </span>
+                        ) : (
+                          "Non précisée"
                         )}
                       </td>
 
                       <td className="px-3 py-3 text-[#102D63]">
-                        {article.label}
+                        <p className="font-medium">{article.label}</p>
+
                         {article.isOptional && (
-                          <span className="text-slate-500"> (optionnel)</span>
+                          <span className="text-slate-500">(optionnel)</span>
                         )}
                       </td>
 
                       <td className="px-3 py-3 text-[#526783]">
-                        {article.details || "—"}
+                        <div className="space-y-2">
+                          {article.details && <p>{article.details}</p>}
+
+                          {article.attributes.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {article.attributes.map((attribute) => (
+                                <span
+                                  key={attribute.attributeId}
+                                  className="rounded-md bg-[#F0F4FA] px-2 py-1 text-[11px] text-[#526783]"
+                                >
+                                  {attribute.valueLabel}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          {!article.details &&
+                            article.attributes.length === 0 && <span>—</span>}
+                        </div>
                       </td>
 
                       <td className="px-3 py-3 text-right font-semibold text-[#102D63]">
@@ -175,7 +290,7 @@ async function ListeContenu({ params }: { params: Promise<{ id: string }> }) {
                   );
                 })}
 
-                {liste.items.length === 0 && (
+                {articlesTries.length === 0 && (
                   <tr>
                     <td
                       colSpan={4}
@@ -199,10 +314,16 @@ async function ListeContenu({ params }: { params: Promise<{ id: string }> }) {
           Liste mise à jour le {miseAJour}
         </p>
 
+        {/* Composition du pack */}
+        <CompositionPack
+          key={liste.id}
+          listId={liste.id}
+          fournitures={fournituresPourPack}
+        />
+
         {/* Actions */}
         <div className="no-print mt-4 flex flex-wrap items-center gap-2 border-t border-[#E7EEF8] pt-4">
           <DownloadButton />
-
           <ShareButton title={titre} />
         </div>
       </div>

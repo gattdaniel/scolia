@@ -10,4 +10,9 @@ export const prisma =
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
   });
 
+console.log(
+  "Prisma prototype:",
+  Object.getOwnPropertyNames(Object.getPrototypeOf(prisma)),
+);
+
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

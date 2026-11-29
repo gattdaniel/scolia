@@ -4,6 +4,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import HeroBackground from "../components/HeroBackground";
 import EtablissementBanner from "../components/EtablissementBanner";
+import { connection } from "next/server";
 
 const avantages = [
   {
@@ -164,6 +165,9 @@ export default function AccueilPage() {
 }
 
 async function RechercheRapide() {
+  // Demande à Next.js d'exécuter cette partie à la requête.
+  await connection();
+
   const [villes, classes] = await Promise.all([
     prisma.school.findMany({
       where: { isActive: true },
@@ -171,11 +175,18 @@ async function RechercheRapide() {
       distinct: ["city"],
       orderBy: { city: "asc" },
     }),
-    prisma.supplyList.findMany({
-      where: { status: "PUBLISHED", school: { isActive: true } },
-      select: { className: true },
-      distinct: ["className"],
-      orderBy: { className: "asc" },
+
+    prisma.schoolClass.findMany({
+      where: {
+        isActive: true,
+        school: { isActive: true },
+        lists: {
+          some: { status: "PUBLISHED" },
+        },
+      },
+      select: { name: true },
+      distinct: ["name"],
+      orderBy: { name: "asc" },
     }),
   ]);
 
@@ -225,8 +236,8 @@ async function RechercheRapide() {
           <select name="classe" defaultValue="" className={`${champ} mt-1`}>
             <option value="">Toutes les classes</option>
             {classes.map((c) => (
-              <option key={c.className} value={c.className}>
-                {c.className}
+              <option key={c.name} value={c.name}>
+                {c.name}
               </option>
             ))}
           </select>
