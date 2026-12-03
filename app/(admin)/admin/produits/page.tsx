@@ -30,34 +30,48 @@ export default async function AdminProductsPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-12 sm:px-6 lg:px-8">
-      {/* EN-TÊTE */}
-      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-brand">
-            Administration / Gestion commerciale
-          </p>
+    <main className="relative isolate mx-auto w-full max-w-7xl space-y-8 overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,0.16),transparent_40%),radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.10),transparent_40%),linear-gradient(135deg,#EDF4FF_0%,#F8FAFF_50%,#EEF4FF_100%)] px-4 py-8 sm:px-6 lg:px-8">
+      {/* En-tête */}
+      <section>
+        <p className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-3 py-1.5 text-xs font-bold text-brand shadow-sm">
+          <span className="h-2 w-2 rounded-full bg-brand" />
+          Administration / Gestion commerciale / Produits
+        </p>
 
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
-            Produits
-          </h1>
+        <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
+              Produits
+            </h1>
 
-          <p className="mt-2 text-sm text-ink">
-            Gérez le catalogue des produits proposés par Scolia.
-          </p>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-ink">
+              Gérez le catalogue des produits proposés par Scolia, leurs
+              caractéristiques et leurs marges commerciales.
+            </p>
+          </div>
+
+          <div className="shrink-0">
+            <ProductFormModal />
+          </div>
         </div>
-
-        <ProductFormModal />
       </section>
 
-      {/* LISTE DES PRODUITS */}
-      <section className="overflow-hidden rounded-2xl border border-blue-100/80 bg-white shadow-[0_5px_18px_rgba(16,45,99,0.05)]">
-        <div className="border-b border-blue-100 px-5 py-5 sm:px-6">
-          <h2 className="font-extrabold text-navy">Catalogue des produits</h2>
+      {/* Catalogue des produits */}
+      <section className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-50 px-5 py-5 sm:px-6">
+          <div>
+            <h2 className="text-lg font-extrabold text-navy">
+              Catalogue des produits
+            </h2>
 
-          <p className="mt-1 text-sm text-ink">
-            {produits.length} produit(s) enregistré(s)
-          </p>
+            <p className="mt-1 text-sm text-ink">
+              Consultez et gérez les produits enregistrés sur Scolia.
+            </p>
+          </div>
+
+          <span className="inline-flex items-center rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-bold text-brand">
+            {produits.length} produit(s)
+          </span>
         </div>
 
         {produits.length === 0 ? (
@@ -66,26 +80,26 @@ export default async function AdminProductsPage() {
               ▣
             </div>
 
-            <h3 className="mt-4 font-bold text-navy">
+            <h3 className="mt-4 font-extrabold text-navy">
               Aucun produit enregistré
             </h3>
 
-            <p className="mt-2 text-sm text-ink">
-              Votre catalogue est encore vide. Les produits pourront être
-              ajoutés ici.
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink">
+              Votre catalogue est encore vide. Vous pouvez ajouter vos premiers
+              produits à l&apos;aide du bouton situé en haut de cette page.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-[#F4F7FC] text-xs uppercase tracking-wide text-ink">
+            <table className="w-full min-w-[1050px] text-left text-sm">
+              <thead className="bg-[#F4F8FF] text-ink">
                 <tr>
-                  <th className="px-6 py-4 font-bold">Produit</th>
-                  <th className="px-6 py-4 font-bold">Catégorie</th>
-                  <th className="px-6 py-4 font-bold">Caractéristiques</th>
-                  <th className="px-6 py-4 font-bold">Marge</th>
-                  <th className="px-6 py-4 font-bold">Statut</th>
-                  <th className="px-6 py-4 font-bold">Actions</th>
+                  <th className="px-5 py-4 font-bold">Produit</th>
+                  <th className="px-5 py-4 font-bold">Catégorie</th>
+                  <th className="px-5 py-4 font-bold">Caractéristiques</th>
+                  <th className="px-5 py-4 font-bold">Marge</th>
+                  <th className="px-5 py-4 font-bold">Statut</th>
+                  <th className="px-5 py-4 font-bold">Actions</th>
                 </tr>
               </thead>
 
@@ -93,29 +107,28 @@ export default async function AdminProductsPage() {
                 {produits.map((produit) => (
                   <tr
                     key={produit.id}
-                    className="transition hover:bg-blue-50/40"
+                    className="transition hover:bg-[#F8FAFF]"
                   >
-                    {/* NOM */}
-
-                    <td className="px-6 py-4 font-semibold text-navy">
-                      {produit.name}
+                    {/* Produit */}
+                    <td className="px-5 py-4">
+                      <p className="font-bold text-navy">{produit.name}</p>
                     </td>
 
-                    {/* CATÉGORIE */}
-
-                    <td className="px-6 py-4 text-ink">
-                      {produit.category.name}
+                    {/* Catégorie */}
+                    <td className="px-5 py-4">
+                      <span className="inline-flex rounded-lg border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-brand">
+                        {produit.category.name}
+                      </span>
                     </td>
 
-                    {/* CARACTÉRISTIQUES */}
-
-                    <td className="px-6 py-4">
+                    {/* Caractéristiques */}
+                    <td className="px-5 py-4">
                       {produit.attributes.length > 0 ? (
                         <div className="flex max-w-xs flex-wrap gap-1.5">
                           {produit.attributes.map((attribute) => (
                             <span
                               key={attribute.attributeId}
-                              className="inline-flex rounded-lg bg-blue-50 px-2.5 py-1 text-xs text-navy"
+                              className="inline-flex rounded-lg border border-blue-100 bg-[#F5F9FE] px-2.5 py-1 text-xs text-navy"
                             >
                               <span className="font-semibold">
                                 {attribute.attributeName} :
@@ -134,35 +147,36 @@ export default async function AdminProductsPage() {
                       )}
                     </td>
 
-                    {/* MARGE */}
-
-                    <td className="px-6 py-4 text-ink">
-                      {produit.marginRate !== null
-                        ? `${Number(produit.marginRate)} %`
-                        : "Marge globale"}
-                    </td>
-
-                    {/* STATUT */}
-
-                    <td className="px-6 py-4">
-                      <span
-                        className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
-                          produit.isActive
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {produit.isActive ? "Actif" : "Désactivé"}
+                    {/* Marge */}
+                    <td className="px-5 py-4">
+                      <span className="font-semibold text-navy">
+                        {produit.marginRate !== null
+                          ? `${Number(produit.marginRate)} %`
+                          : "Marge globale"}
                       </span>
                     </td>
 
-                    {/* ACTIONS */}
+                    {/* Statut */}
+                    <td className="px-5 py-4">
+                      {produit.isActive ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-green-100 bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
+                          <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+                          Actif
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-600">
+                          <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+                          Désactivé
+                        </span>
+                      )}
+                    </td>
 
-                    <td className="px-6 py-4">
+                    {/* Actions */}
+                    <td className="px-5 py-4">
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/admin/produits/${produit.id}`}
-                          className="rounded-lg border border-blue-100 px-3 py-2 text-xs font-bold text-navy transition hover:bg-blue-50"
+                          className="whitespace-nowrap rounded-lg border border-blue-100 bg-white px-3 py-2 text-xs font-bold text-brand transition hover:border-brand hover:bg-blue-50"
                         >
                           Voir les détails
                         </Link>
@@ -202,6 +216,6 @@ export default async function AdminProductsPage() {
           </div>
         )}
       </section>
-    </div>
+    </main>
   );
 }

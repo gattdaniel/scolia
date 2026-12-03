@@ -1,16 +1,22 @@
-
 import type { ReactNode } from "react";
 import { headers, cookies } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Sidebar from "@/app/components/espace/Sidebar";
+
+export const instant = false;
 
 export default async function EspaceLayout({
   children,
 }: {
   children: ReactNode;
 }) {
+  // Attendre une véritable requête utilisateur avant
+  // d'exécuter les vérifications dynamiques de cet espace.
+  await connection();
+
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -64,7 +70,7 @@ export default async function EspaceLayout({
 
   if (user.memberships.length > 1) {
     const membershipSelected = user.memberships.find(
-      (membership) => String(membership.school.id) === selectedSchoolId
+      (membership) => String(membership.school.id) === selectedSchoolId,
     );
 
     if (!membershipSelected) {
@@ -76,9 +82,7 @@ export default async function EspaceLayout({
     <div className="min-h-screen">
       <Sidebar />
 
-      <main className="min-h-screen bg-[#F4F7FC] lg:ml-64">
-        {children}
-      </main>
+      <main className="min-h-screen bg-[#F4F7FC] lg:ml-64">{children}</main>
     </div>
   );
 }

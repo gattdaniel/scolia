@@ -99,7 +99,7 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-12 sm:px-6 lg:px-8">
+    <div className="relative isolate mx-auto w-full max-w-7xl space-y-8 overflow-hidden rounded-3xl bg-[#EDF4FF] bg-[radial-gradient(ellipse_at_10%_5%,rgba(59,130,246,0.20),transparent_35%),radial-gradient(ellipse_at_90%_90%,rgba(99,102,241,0.12),transparent_35%),linear-gradient(135deg,#EDF4FF_0%,#F8FAFF_50%,#EAF1FF_100%)] px-4 pb-12 sm:px-6 lg:px-8">
       {/* En-tête */}
       <section>
         <p className="text-sm font-semibold text-brand">

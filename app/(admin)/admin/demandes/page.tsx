@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import SchoolRequestActions from "./SchoolRequestActions";
@@ -90,9 +89,9 @@ export default async function DemandesPage({ searchParams }: Props) {
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-12 sm:px-6 lg:px-8">
+    <main className="relative isolate mx-auto w-full max-w-7xl space-y-8 overflow-hidden rounded-3xl bg-[#EDF4FF] bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,0.16),transparent_40%),radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.10),transparent_40%),linear-gradient(135deg,#EDF4FF_0%,#F8FAFF_50%,#EEF4FF_100%)] px-4 pb-12 pt-6 sm:px-6 lg:px-8">
       {/* En-tête */}
-      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-r from-brand to-brand-dark p-6 text-white shadow-lg sm:p-8">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-r from-brand to-brand-dark p-6 text-white shadow-[0_12px_35px_rgba(3,82,230,0.18)] sm:p-8">
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-blue-50">
             <span className="h-2 w-2 rounded-full bg-blue-200" />
@@ -104,12 +103,12 @@ export default async function DemandesPage({ searchParams }: Props) {
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-blue-50 sm:text-base">
-            Examinez les propositions de création, vérifiez l&apos;existence
-            des établissements et décidez de leur intégration sur Scolia.
+            Examinez les propositions de création, vérifiez l&apos;existence des
+            établissements et décidez de leur intégration sur Scolia.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-blue-100">
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -125,7 +124,6 @@ export default async function DemandesPage({ searchParams }: Props) {
         </div>
 
         <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border-[35px] border-white/10" />
-
         <div className="pointer-events-none absolute -bottom-32 right-32 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
       </section>
 
@@ -179,9 +177,9 @@ export default async function DemandesPage({ searchParams }: Props) {
       </section>
 
       {/* Recherche et filtres */}
-      <section className="rounded-2xl border border-blue-100/80 bg-white p-5 shadow-[0_5px_18px_rgba(16,45,99,0.05)] sm:p-6">
+      <section className="rounded-2xl border border-blue-100 bg-white p-5 shadow-[0_10px_30px_rgba(30,64,175,0.06)] sm:p-6">
         <div className="mb-5 flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -195,9 +193,7 @@ export default async function DemandesPage({ searchParams }: Props) {
           </div>
 
           <div>
-            <h2 className="font-extrabold text-navy">
-              Rechercher une demande
-            </h2>
+            <h2 className="font-extrabold text-navy">Rechercher une demande</h2>
 
             <p className="mt-1 text-sm text-ink">
               Retrouvez un établissement par son nom, sa ville ou son statut.
@@ -223,14 +219,14 @@ export default async function DemandesPage({ searchParams }: Props) {
               name="recherche"
               defaultValue={recherche}
               placeholder="Nom de l'établissement ou ville..."
-              className="w-full rounded-xl border border-blue-100 bg-background py-3 pl-11 pr-4 text-sm text-navy outline-none transition placeholder:text-ink/50 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+              className="w-full rounded-xl border border-blue-100 bg-[#F8FAFF] py-3 pl-11 pr-4 text-sm text-navy outline-none transition placeholder:text-ink/50 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
             />
           </div>
 
           <select
             name="statut"
             defaultValue={statut}
-            className="rounded-xl border border-blue-100 bg-background px-4 py-3 text-sm text-navy outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+            className="rounded-xl border border-blue-100 bg-[#F8FAFF] px-4 py-3 text-sm text-navy outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
           >
             {statuts.map((item) => (
               <option key={item.value} value={item.value}>
@@ -241,7 +237,7 @@ export default async function DemandesPage({ searchParams }: Props) {
 
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-dark"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand to-brand-dark px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           >
             <svg
               viewBox="0 0 24 24"
@@ -258,7 +254,7 @@ export default async function DemandesPage({ searchParams }: Props) {
 
           <Link
             href="/admin/demandes"
-            className="inline-flex items-center justify-center rounded-xl border border-blue-100 px-5 py-3 text-sm font-semibold text-ink transition hover:bg-tint hover:text-brand"
+            className="inline-flex items-center justify-center rounded-xl border border-blue-100 bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:bg-blue-50 hover:text-brand"
           >
             Réinitialiser
           </Link>
@@ -279,15 +275,15 @@ export default async function DemandesPage({ searchParams }: Props) {
           </div>
 
           {statut !== "ALL" && (
-            <span className="rounded-full bg-tint px-3 py-1.5 text-xs font-semibold text-brand">
+            <span className="rounded-full border border-blue-100 bg-white px-3 py-1.5 text-xs font-semibold text-brand shadow-sm">
               Filtre : {statutLabels[statut]}
             </span>
           )}
         </div>
 
         {demandes.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-blue-200 bg-white px-6 py-14 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-tint text-brand">
+          <div className="rounded-2xl border border-dashed border-blue-200 bg-white px-6 py-14 text-center shadow-sm">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-brand">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -300,18 +296,16 @@ export default async function DemandesPage({ searchParams }: Props) {
               </svg>
             </div>
 
-            <h3 className="mt-4 font-bold text-navy">
-              Aucune demande trouvée
-            </h3>
+            <h3 className="mt-4 font-bold text-navy">Aucune demande trouvée</h3>
 
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-ink">
-              Aucune demande ne correspond à tes critères de recherche.
-              Essaie de modifier les filtres ou de réinitialiser la recherche.
+              Aucune demande ne correspond à tes critères de recherche. Essaie
+              de modifier les filtres ou de réinitialiser la recherche.
             </p>
 
             <Link
               href="/admin/demandes"
-              className="mt-5 inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-dark"
+              className="mt-5 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-brand to-brand-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md"
             >
               Afficher toutes les demandes
             </Link>
@@ -321,12 +315,12 @@ export default async function DemandesPage({ searchParams }: Props) {
             {demandes.map((demande) => (
               <article
                 key={demande.id}
-                className="overflow-hidden rounded-2xl border border-blue-100/80 bg-white shadow-[0_5px_18px_rgba(16,45,99,0.05)] transition duration-200 hover:shadow-lg"
+                className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_8px_24px_rgba(30,64,175,0.05)] transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
                 {/* En-tête de la demande */}
-                <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-start sm:p-6">
+                <div className="flex flex-col justify-between gap-4 border-b border-blue-50 bg-gradient-to-r from-white to-[#F8FAFF] p-5 sm:flex-row sm:items-start sm:p-6">
                   <div className="flex min-w-0 items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tint text-brand">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-brand">
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -352,20 +346,18 @@ export default async function DemandesPage({ searchParams }: Props) {
                         <span className="text-ink/40">·</span>
                         <span>{demande.type ?? "Type non précisé"}</span>
                         <span className="text-ink/40">·</span>
-                        <span>
-                          {demande.language ?? "Langue non précisée"}
-                        </span>
+                        <span>{demande.language ?? "Langue non précisée"}</span>
                       </p>
                     </div>
                   </div>
 
-                  <span className="w-fit shrink-0 rounded-lg bg-background px-3 py-2 text-xs font-semibold text-ink">
+                  <span className="w-fit shrink-0 rounded-lg border border-blue-100 bg-white px-3 py-2 text-xs font-semibold text-ink">
                     Référence #{demande.id}
                   </span>
                 </div>
 
                 {/* Informations du demandeur */}
-                <div className="mx-5 grid grid-cols-1 gap-5 rounded-xl bg-panel p-4 sm:mx-6 sm:grid-cols-2 sm:p-5">
+                <div className="mx-5 mt-5 grid grid-cols-1 gap-5 rounded-xl border border-blue-50 bg-[#F8FAFF] p-4 sm:mx-6 sm:grid-cols-2 sm:p-5">
                   <InfoItem
                     label="Demandeur"
                     value={demande.requestedBy.name}
@@ -444,9 +436,7 @@ export default async function DemandesPage({ searchParams }: Props) {
                   </div>
                 )}
 
-                {demande.status !== "PENDING" && (
-                  <div className="h-4" />
-                )}
+                {demande.status !== "PENDING" && <div className="h-4" />}
               </article>
             ))}
           </div>
@@ -476,7 +466,7 @@ function StatCard({
   };
 
   return (
-    <article className="rounded-2xl border border-blue-100/80 bg-white p-5 shadow-[0_5px_18px_rgba(16,45,99,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-lg">
+    <article className="rounded-2xl border border-blue-100 bg-white p-5 shadow-[0_8px_24px_rgba(30,64,175,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-lg">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-ink">{label}</p>
 
@@ -552,13 +542,7 @@ function StatIcon({ name }: { name: string }) {
 }
 
 /* Informations complémentaires */
-function InfoItem({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function InfoItem({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <p className="text-[11px] font-bold uppercase tracking-wider text-ink/50">
@@ -591,7 +575,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
-        styles[status] ?? "border-blue-100 bg-background text-ink"
+        styles[status] ?? "border-blue-100 bg-[#F8FAFF] text-ink"
       }`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />

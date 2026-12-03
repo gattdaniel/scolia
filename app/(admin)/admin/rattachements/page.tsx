@@ -26,17 +26,18 @@ export default async function RattachementsPage() {
   });
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-12 sm:px-6 lg:px-8">
+    <main className="relative isolate mx-auto w-full max-w-7xl space-y-8 overflow-hidden rounded-3xl bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,0.16),transparent_40%),radial-gradient(ellipse_at_bottom_right,rgba(99,102,241,0.10),transparent_40%),linear-gradient(135deg,#EDF4FF_0%,#F8FAFF_50%,#EEF4FF_100%)] px-4 py-8 sm:px-6 lg:px-8">
       {/* En-tête */}
-      <header className="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-3 flex items-center gap-2 text-sm text-ink">
-            <span>Administration</span>
-            <span className="text-slate-300">/</span>
-            <span className="font-medium text-brand">Rattachements</span>
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-4 py-2 text-sm shadow-sm backdrop-blur">
+            <span className="h-2 w-2 rounded-full bg-brand" />
+            <span className="text-ink">Administration</span>
+            <span className="text-blue-300">/</span>
+            <span className="font-semibold text-brand">Rattachements</span>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+          <h1 className="text-2xl font-extrabold tracking-tight text-navy sm:text-3xl">
             Demandes de rattachement
           </h1>
 
@@ -46,8 +47,8 @@ export default async function RattachementsPage() {
           </p>
         </div>
 
-        <div className="flex w-fit items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-tint text-brand">
+        <div className="flex w-fit items-center gap-3 rounded-2xl border border-blue-100 bg-white px-5 py-4 shadow-sm">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E2EEFE] text-brand">
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
@@ -65,10 +66,12 @@ export default async function RattachementsPage() {
           </div>
 
           <div>
-            <p className="text-2xl font-bold leading-none text-navy">
+            <p className="text-2xl font-extrabold leading-none text-navy">
               {demandes.length}
             </p>
-            <p className="mt-1 text-xs text-slate-500">En attente</p>
+            <p className="mt-1 text-xs font-medium text-slate-500">
+              En attente
+            </p>
           </div>
         </div>
       </header>
@@ -76,17 +79,15 @@ export default async function RattachementsPage() {
       {/* Liste des demandes */}
       <section className="space-y-5">
         <div>
-          <h2 className="text-lg font-semibold text-navy">
-            Demandes à examiner
-          </h2>
+          <h2 className="text-lg font-bold text-navy">Demandes à examiner</h2>
           <p className="mt-1 text-sm text-slate-500">
             Les demandes sont classées de la plus récente à la plus ancienne.
           </p>
         </div>
 
         {demandes.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-tint text-brand">
+          <div className="rounded-2xl border border-dashed border-blue-200 bg-white px-6 py-14 text-center shadow-sm">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E2EEFE] text-brand">
               <svg
                 className="h-7 w-7"
                 viewBox="0 0 24 24"
@@ -101,7 +102,7 @@ export default async function RattachementsPage() {
               </svg>
             </div>
 
-            <h3 className="mt-4 font-semibold text-navy">
+            <h3 className="mt-4 font-bold text-navy">
               Aucune demande en attente
             </h3>
 
@@ -115,12 +116,12 @@ export default async function RattachementsPage() {
             {demandes.map((demande) => (
               <article
                 key={demande.id}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition-shadow hover:shadow-md"
               >
                 {/* Établissement */}
-                <div className="flex flex-col gap-3 border-b border-slate-100 bg-panel px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div className="flex flex-col gap-3 border-b border-blue-50 bg-[#F4F8FF] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand shadow-sm">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-brand shadow-sm">
                       <svg
                         className="h-5 w-5"
                         viewBox="0 0 24 24"
@@ -138,7 +139,7 @@ export default async function RattachementsPage() {
                     </div>
 
                     <div>
-                      <h3 className="font-semibold text-navy">
+                      <h3 className="font-bold text-navy">
                         {demande.school.name}
                       </h3>
                       <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
@@ -159,25 +160,25 @@ export default async function RattachementsPage() {
                     </div>
                   </div>
 
-                  <span className="w-fit rounded-full bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700">
+                  <span className="w-fit rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">
                     En attente
                   </span>
                 </div>
 
                 {/* Informations du directeur */}
                 <div className="px-5 py-5 sm:px-6">
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <p className="mb-4 text-xs font-bold uppercase tracking-wider text-slate-400">
                     Représentant demandeur
                   </p>
 
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tint text-sm font-bold text-brand">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-[#E2EEFE] text-sm font-extrabold text-brand">
                         {demande.user.name?.charAt(0).toUpperCase() || "?"}
                       </div>
 
                       <div>
-                        <p className="font-medium text-navy">
+                        <p className="font-semibold text-navy">
                           {demande.user.name || "Nom non renseigné"}
                         </p>
                         <p className="mt-0.5 text-sm text-slate-500">
@@ -188,7 +189,7 @@ export default async function RattachementsPage() {
                   </div>
 
                   {/* Actions existantes */}
-                  <div className="mt-5 border-t border-slate-100 pt-4">
+                  <div className="mt-5 border-t border-blue-50 pt-4">
                     <MembershipActions membershipId={demande.id} />
                   </div>
                 </div>

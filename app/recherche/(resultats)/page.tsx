@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import PublishedBadge from "@/app/components/PublishedBadge";
@@ -15,8 +14,6 @@ function lire(valeur: string | string[] | undefined) {
 export default async function RecherchePage({
   searchParams,
 }: PageProps<"/recherche">) {
-  await connection();
-
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <section className="rounded-2xl bg-gradient-to-r from-[#0049C5] to-[#0440A1] p-5 text-white shadow-lg sm:p-7">
