@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendAdminNotification } from "@/lib/notifications";
 
 export async function requestSchoolMembership(formData: FormData) {
   const session = await auth.api.getSession({
@@ -30,33 +31,31 @@ export async function requestSchoolMembership(formData: FormData) {
     | "NOT_ELIGIBLE"
     | "ERROR" = "ERROR";
 
+  let schoolName = "";
+  let schoolCity = "";
+
   try {
     result = await prisma.$transaction(async (tx) => {
-      // Vérifier que la demande appartient bien à l'utilisateur
       const creationRequest = await tx.schoolCreationRequest.findFirst({
         where: {
           id: requestId,
           requestedById: session.user.id,
           status: "APPROVED",
-          schoolId: {
-            not: null,
-          },
+          schoolId: { not: null },
         },
-        include: {
-          school: true,
-        },
+        include: { school: true },
       });
 
-      if (!creationRequest || !creationRequest.school) {
-        return "NOT_ELIGIBLE";
-      }
+      if (!creationRequest?.school) return "NOT_ELIGIBLE";
 
       const school = creationRequest.school;
 
-      // L'établissement doit être validé et actif
       if (school.status !== "VERIFIED" || !school.isActive) {
         return "NOT_ELIGIBLE";
       }
+
+      schoolName = school.name;
+      schoolCity = school.city;
 
       const existingMembership = await tx.schoolMembership.findUnique({
         where: {
@@ -67,17 +66,14 @@ export async function requestSchoolMembership(formData: FormData) {
         },
       });
 
-      // Ne jamais remplacer un rattachement déjà validé
       if (existingMembership?.status === "VERIFIED") {
         return "ALREADY_VERIFIED";
       }
 
-      // Ne pas créer de doublon si une demande est déjà en attente
       if (existingMembership?.status === "PENDING") {
         return "ALREADY_PENDING";
       }
 
-      // Une demande précédemment rejetée peut être renvoyée
       if (existingMembership?.status === "REJECTED") {
         const updated = await tx.schoolMembership.updateMany({
           where: {
@@ -100,7 +96,6 @@ export async function requestSchoolMembership(formData: FormData) {
         return updated.count > 0 ? "RESUBMITTED" : "ALREADY_PENDING";
       }
 
-      // Première demande de rattachement
       await tx.schoolMembership.create({
         data: {
           userId: session.user.id,
@@ -120,25 +115,36 @@ export async function requestSchoolMembership(formData: FormData) {
     result = "ERROR";
   }
 
+  if (result === "CREATED" || result === "RESUBMITTED") {
+    await sendAdminNotification({
+      subject: "Nouvelle demande de rattachement",
+      title: "Demande de rattachement à examiner",
+      message:
+        "Un utilisateur souhaite être rattaché à un établissement sur Scolia.",
+      details: [
+        `Établissement : ${schoolName}`,
+        `Ville : ${schoolCity}`,
+        `Demandeur : ${session.user.name}`,
+        `E-mail : ${session.user.email}`,
+        `Type : ${result === "CREATED" ? "Première demande" : "Nouvelle soumission après rejet"}`,
+      ],
+    });
+  }
+
   revalidatePath("/espaceEtablissement/mes-demandes");
   revalidatePath("/admin/rattachements");
 
   switch (result) {
     case "CREATED":
       redirect("/espaceEtablissement/mes-demandes?rattachement=created");
-
     case "RESUBMITTED":
       redirect("/espaceEtablissement/mes-demandes?rattachement=resubmitted");
-
     case "ALREADY_PENDING":
       redirect("/espaceEtablissement/mes-demandes?rattachement=pending");
-
     case "ALREADY_VERIFIED":
       redirect("/espaceEtablissement/mes-demandes?rattachement=verified");
-
     case "NOT_ELIGIBLE":
       redirect("/espaceEtablissement/mes-demandes?rattachement=not-eligible");
-
     default:
       redirect("/espaceEtablissement/mes-demandes?rattachement=error");
   }

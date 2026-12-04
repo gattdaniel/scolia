@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { sendUserNotification } from "@/lib/notifications";
 
 export type MembershipActionResult = {
   success: boolean;
@@ -50,60 +51,92 @@ export async function approveMembership(
     };
   }
 
-  const demande = await prisma.schoolMembership.findUnique({
-    where: { id: membershipId },
-    include: {
-      school: true,
-    },
-  });
+  try {
+    const demande = await prisma.schoolMembership.findUnique({
+      where: { id: membershipId },
+      include: {
+        school: true,
+      },
+    });
 
-  if (!demande || demande.status !== "PENDING") {
+    if (!demande || demande.status !== "PENDING") {
+      return {
+        success: false,
+        message: "Cette demande n'est plus disponible ou a déjà été traitée.",
+      };
+    }
+
+    if (demande.school.status !== "VERIFIED") {
+      return {
+        success: false,
+        message: "Cet établissement n'a pas encore été vérifié sur Scolia.",
+      };
+    }
+
+    if (!demande.school.isActive) {
+      return {
+        success: false,
+        message:
+          "Cet établissement est actuellement suspendu. Réactivez-le avant d'accepter cette demande.",
+      };
+    }
+
+    const result = await prisma.schoolMembership.updateMany({
+      where: {
+        id: membershipId,
+        status: "PENDING",
+      },
+      data: {
+        status: "VERIFIED",
+        verifiedAt: new Date(),
+        verifiedById: admin.id,
+      },
+    });
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        message: "Cette demande vient d'être traitée ou n'est plus disponible.",
+      };
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: demande.userId },
+      select: {
+        name: true,
+        email: true,
+      },
+    });
+
+    if (user?.email) {
+      await sendUserNotification({
+        to: user.email,
+        subject: "Votre demande de rattachement a été acceptée",
+        title: "Votre rattachement a été accepté !",
+        message:
+          "Votre demande de rattachement à cet établissement a été approuvée. Vous pouvez désormais accéder à votre espace établissement sur Scolia.",
+        details: [
+          `Établissement : ${demande.school.name}`,
+          `Ville : ${demande.school.city}`,
+        ],
+      });
+    }
+
+    revalidatePath("/admin/rattachements");
+
     return {
-      success: false,
-      message: "Cette demande n'est plus disponible ou a déjà été traitée.",
+      success: true,
+      message: "La demande de rattachement a été acceptée avec succès.",
     };
-  }
+  } catch (error) {
+    console.error("Erreur approbation rattachement :", error);
 
-  if (demande.school.status !== "VERIFIED") {
-    return {
-      success: false,
-      message: "Cet établissement n'a pas encore été vérifié sur Scolia.",
-    };
-  }
-
-  if (!demande.school.isActive) {
     return {
       success: false,
       message:
-        "Cet établissement est actuellement suspendu. Réactivez-le avant d'accepter cette demande.",
+        "Une erreur technique est survenue pendant l'approbation. Veuillez réessayer.",
     };
   }
-
-  const result = await prisma.schoolMembership.updateMany({
-    where: {
-      id: membershipId,
-      status: "PENDING",
-    },
-    data: {
-      status: "VERIFIED",
-      verifiedAt: new Date(),
-      verifiedById: admin.id,
-    },
-  });
-
-  if (result.count === 0) {
-    return {
-      success: false,
-      message: "Cette demande vient d'être traitée ou n'est plus disponible.",
-    };
-  }
-
-  revalidatePath("/admin/rattachements");
-
-  return {
-    success: true,
-    message: "La demande de rattachement a été acceptée avec succès.",
-  };
 }
 
 export async function rejectMembership(
@@ -128,29 +161,76 @@ export async function rejectMembership(
     };
   }
 
-  const result = await prisma.schoolMembership.updateMany({
-    where: {
-      id: membershipId,
-      status: "PENDING",
-    },
-    data: {
-      status: "REJECTED",
-      verificationNote: observation,
-      verifiedById: admin.id,
-    },
-  });
+  try {
+    const demande = await prisma.schoolMembership.findUnique({
+      where: { id: membershipId },
+      include: {
+        school: true,
+      },
+    });
 
-  if (result.count === 0) {
+    if (!demande || demande.status !== "PENDING") {
+      return {
+        success: false,
+        message: "Cette demande n'est plus disponible ou a déjà été traitée.",
+      };
+    }
+
+    const result = await prisma.schoolMembership.updateMany({
+      where: {
+        id: membershipId,
+        status: "PENDING",
+      },
+      data: {
+        status: "REJECTED",
+        verificationNote: observation,
+        verifiedById: admin.id,
+      },
+    });
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        message: "Cette demande n'est plus disponible ou a déjà été traitée.",
+      };
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: demande.userId },
+      select: {
+        name: true,
+        email: true,
+      },
+    });
+
+    if (user?.email) {
+      await sendUserNotification({
+        to: user.email,
+        subject: "Votre demande de rattachement a été refusée",
+        title: "Votre demande de rattachement n'a pas été acceptée",
+        message:
+          "Après examen de votre demande de rattachement à cet établissement, nous ne pouvons malheureusement pas lui donner une suite favorable.",
+        details: [
+          `Établissement : ${demande.school.name}`,
+          `Ville : ${demande.school.city}`,
+          `Motif du refus : ${observation}`,
+        ],
+      });
+    }
+
+    revalidatePath("/admin/rattachements");
+
+    return {
+      success: true,
+      message: "La demande de rattachement a été refusée.",
+    };
+  } catch (error) {
+    console.error("Erreur rejet rattachement :", error);
+
     return {
       success: false,
-      message: "Cette demande n'est plus disponible ou a déjà été traitée.",
+      message:
+        "Une erreur technique est survenue pendant le refus. Veuillez réessayer.",
     };
   }
-
-  revalidatePath("/admin/rattachements");
-
-  return {
-    success: true,
-    message: "La demande de rattachement a été refusée.",
-  };
 }

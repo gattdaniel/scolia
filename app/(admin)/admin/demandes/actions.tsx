@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendUserNotification } from "@/lib/notifications";
 
 export type SchoolRequestActionResult = {
   success: boolean;
@@ -63,7 +64,6 @@ export async function approveSchoolRequest(
         };
       }
 
-      // Empêcher deux validations simultanées
       const updated = await tx.schoolCreationRequest.updateMany({
         where: {
           id: requestId,
@@ -84,7 +84,6 @@ export async function approveSchoolRequest(
         };
       }
 
-      // Créer l'établissement
       const school = await tx.school.create({
         data: {
           name: request.name,
@@ -97,7 +96,6 @@ export async function approveSchoolRequest(
         },
       });
 
-      // Associer l'établissement à la demande
       await tx.schoolCreationRequest.update({
         where: { id: requestId },
         data: {
@@ -113,6 +111,35 @@ export async function approveSchoolRequest(
     });
 
     if (result.success) {
+      // Récupérer les informations du demandeur
+      const request = await prisma.schoolCreationRequest.findUnique({
+        where: { id: requestId },
+      });
+
+      if (request) {
+        const user = await prisma.user.findUnique({
+          where: { id: request.requestedById },
+          select: {
+            name: true,
+            email: true,
+          },
+        });
+
+        if (user?.email) {
+          await sendUserNotification({
+            to: user.email,
+            subject: "Votre demande de création a été approuvée",
+            title: "Votre établissement a été approuvé !",
+            message:
+              "Bonne nouvelle ! Votre demande de création d'établissement sur Scolia a été acceptée. Vous pouvez maintenant effectuer une demande de rattachement pour accéder à votre espace établissement.",
+            details: [
+              `Établissement : ${request.name}`,
+              `Ville : ${request.city}`,
+            ],
+          });
+        }
+      }
+
       revalidatePath("/admin/demandes");
       revalidatePath("/admin/etablissements");
       revalidatePath("/admin");
@@ -153,6 +180,17 @@ export async function rejectSchoolRequest(
   }
 
   try {
+    const request = await prisma.schoolCreationRequest.findUnique({
+      where: { id: requestId },
+    });
+
+    if (!request || request.status !== "PENDING") {
+      return {
+        success: false,
+        message: "Cette demande n'est plus disponible ou a déjà été traitée.",
+      };
+    }
+
     const result = await prisma.schoolCreationRequest.updateMany({
       where: {
         id: requestId,
@@ -171,6 +209,29 @@ export async function rejectSchoolRequest(
         success: false,
         message: "Cette demande n'est plus disponible ou a déjà été traitée.",
       };
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: request.requestedById },
+      select: {
+        name: true,
+        email: true,
+      },
+    });
+
+    if (user?.email) {
+      await sendUserNotification({
+        to: user.email,
+        subject: "Votre demande de création a été refusée",
+        title: "Votre demande de création n'a pas été acceptée",
+        message:
+          "Après examen de votre demande de création d'établissement sur Scolia, nous ne pouvons malheureusement pas lui donner une suite favorable.",
+        details: [
+          `Établissement : ${request.name}`,
+          `Ville : ${request.city}`,
+          `Motif du refus : ${reviewNote}`,
+        ],
+      });
     }
 
     revalidatePath("/admin/demandes");
