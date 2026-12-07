@@ -69,17 +69,21 @@ L'objectif : rendre la préparation de la rentrée scolaire plus simple, plus ac
 
 \<!-- Ajouter les autres captures réelles de la plateforme -->
 
-### Recherche et consultation des listes
+### 🏫 Espace établissement
 
+L'espace établissement permet aux responsables scolaires de gérer leurs classes, leurs matières et leurs listes de fournitures.
 
+![Espace établissement](./espace-etablissement.png)
 
-### Espace établissement
+### 🔐 Espace administration
 
+L'espace administration permet à l'équipe Scolia de superviser la plateforme, de valider les demandes et de gérer les établissements et le référentiel des fournitures.
 
+![Espace administration](./espace-administration.png)
 
-### Consultation d'une liste scolaire
+### 📋 Consultation d'une liste scolaire
 
-
+![Liste complète de fournitures Scolia](./scolia-liste-fournitures-complete.png)
 
 ## 🚀 Accéder à Scolia
 
