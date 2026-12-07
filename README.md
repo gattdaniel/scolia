@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎓 Scolia — Les listes scolaires, simplement et à l’avance !
 
-## Getting Started
+\<p align="center">   \<img src="[https://scolia-fourniture.netlify.app/favicon.ico](https://scolia-fourniture.netlify.app/favicon.ico)" alt="Logo Scolia" width="100" /> \</p>
 
-First, run the development server:
+\<p align="center">   \<strong>Préparer la rentrée scolaire devient plus simple avec Scolia.\</strong> \</p>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+\<p align="center">   \<a href="[https://scolia-fourniture.netlify.app/](https://scolia-fourniture.netlify.app/)">🌐 Visiter Scolia\</a> \</p>
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📸 Aperçu de la plateforme
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+\<!-- Ajouter ici une capture réelle de la page d'accueil -->
 
-## Learn More
 
-To learn more about Next.js, take a look at the following resources:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 💡 À propos du projet
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Scolia** est une plateforme web dédiée à la gestion et à la consultation des listes de fournitures scolaires.
 
-## Deploy on Vercel
+Elle facilite la collaboration entre les établissements scolaires et les familles en permettant aux établissements de publier leurs listes de fournitures et aux parents de les consulter facilement.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+L'objectif : rendre la préparation de la rentrée scolaire plus simple, plus accessible et mieux organisée.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## ✨ Fonctionnalités principales
+
+### 🏫 Espace établissement
+
+- Création et gestion des demandes d'établissement.
+- Gestion des classes et des matières.
+- Création et modification des listes de fournitures.
+- Gestion des fournitures à partir d'un référentiel dynamique.
+- Publication et archivage des listes scolaires.
+- Gestion des demandes de rattachement.
+
+### 👨‍👩‍👧 Espace parents
+
+- Recherche d'établissements.
+- Consultation des listes par école et par classe.
+- Accès aux fournitures publiées par les établissements.
+- Composition d'un pack de cahiers.
+- Réservation des fournitures commercialisées par Scolia.
+
+### 🔐 Administration
+
+- Gestion des établissements.
+- Validation des demandes de création.
+- Vérification des demandes de rattachement.
+- Gestion du référentiel des fournitures.
+- Supervision des réservations.
+- Notifications par e-mail.
+
+## 🛠️ Technologies utilisées
+
+| Technologie  | Utilisation                       |
+| ------------ | --------------------------------- |
+| Next.js      | Framework web                     |
+| React        | Interface utilisateur             |
+| TypeScript   | Typage statique                   |
+| Tailwind CSS | Styles et mise en page            |
+| Prisma       | ORM et accès aux données          |
+| PostgreSQL   | Base de données                   |
+| Better Auth  | Authentification                  |
+| Resend       | Notifications e-mail              |
+| Neon         | Hébergement de la base de données |
+| Netlify      | Déploiement de l'application      |
+
+## 🖥️ Captures d'écran
+
+\<!-- Ajouter les autres captures réelles de la plateforme -->
+
+### Recherche et consultation des listes
+
+
+
+### Espace établissement
+
+
+
+### Consultation d'une liste scolaire
+
+
+
+## 🚀 Accéder à Scolia
+
+La plateforme est accessible en ligne :
+
+👉 [**https://scolia-fourniture.netlify.app**](https://scolia-fourniture.netlify.app)
+
+## 🎯 Objectif du projet
+
+Scolia est développé dans le cadre d'un projet de Master professionnel en Génie Logiciel.
+
+Le projet vise à proposer une solution numérique adaptée aux besoins des établissements scolaires et des familles, avec une approche progressive, évolutive et centrée sur l'expérience utilisateur.
+
+---
+
+\<p align="center">   \<strong>Scolia — Simplifions ensemble la préparation de la rentrée scolaire.\</strong> \</p>
